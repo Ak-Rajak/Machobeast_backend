@@ -11,7 +11,7 @@ import {
 import { protect } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
-
+// Auth
 // ─── Local Auth ───────────────────────────────────────────────────────────────
 router.post('/register', registerUser);
 router.post('/login', loginUser);
