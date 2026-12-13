@@ -16,9 +16,15 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       match: [
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
         'Please add a valid email address'
       ]
+    },
+    canonicalEmail: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      index: true
     },
     password: {
       type: String,
@@ -74,6 +80,30 @@ const userSchema = new mongoose.Schema(
     isVerified: {
       type: Boolean,
       default: false
+    },
+    otpHash: {
+      type: String,
+      select: false
+    },
+    otpExpires: {
+      type: Date,
+      select: false
+    },
+    otpAttempts: {
+      type: Number,
+      default: 0,
+      select: false
+    },
+    registrationIp: {
+      type: String,
+      default: ''
+    },
+    lastLoginIp: {
+      type: String,
+      default: ''
+    },
+    lastLoginAt: {
+      type: Date
     }
   },
   {
