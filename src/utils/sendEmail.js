@@ -59,11 +59,19 @@ const buildOtpEmailContent = ({ name, otp }) => ({
 });
 
 const sendViaBrevoHttp = async ({ to, name, sender, content }) => {
+  const apiKey = (ENV.BREVO_API_KEY || '').trim();
+  if (apiKey.startsWith('xsmtpsib-')) {
+    throw new ApiError(
+      502,
+      'Invalid BREVO_API_KEY: xsmtpsib-... is an SMTP key. In Brevo, open SMTP & API -> API Keys tab and generate an API key starting with xkeysib-...'
+    );
+  }
+
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
       accept: 'application/json',
-      'api-key': ENV.BREVO_API_KEY,
+      'api-key': apiKey,
       'content-type': 'application/json'
     },
     body: JSON.stringify({
