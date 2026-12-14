@@ -19,7 +19,9 @@ export const ENV = {
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || '',
   FACEBOOK_APP_ID: process.env.FACEBOOK_APP_ID || '',
   FACEBOOK_APP_SECRET: process.env.FACEBOOK_APP_SECRET || '',
-  // Email / OTP Verification (HTTP API for Render Free Tier + SMTP fallback)
+  // Email / OTP Verification (Google Apps Script Webhook / HTTPS APIs / SMTP fallback)
+  EMAIL_WEBHOOK_URL: process.env.EMAIL_WEBHOOK_URL || '',
+  EMAIL_WEBHOOK_SECRET: process.env.EMAIL_WEBHOOK_SECRET || '',
   BREVO_API_KEY: process.env.BREVO_API_KEY || '',
   RESEND_API_KEY: process.env.RESEND_API_KEY || '',
   SMTP_HOST: process.env.SMTP_HOST || 'smtp.gmail.com',

@@ -58,6 +58,51 @@ const buildOtpEmailContent = ({ name, otp }) => ({
   `
 });
 
+const sendViaAppsScriptWebhook = async ({ to, name, sender, content }) => {
+  const webhookUrl = (ENV.EMAIL_WEBHOOK_URL || '').trim();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      redirect: 'follow',
+      signal: controller.signal,
+      body: JSON.stringify({
+        secret: (ENV.EMAIL_WEBHOOK_SECRET || '').trim(),
+        to,
+        name: name || 'Athlete',
+        senderName: sender.name || 'MachoBeast Nutrition',
+        subject: content.subject,
+        text: content.text,
+        html: content.html
+      })
+    });
+
+    const rawText = await res.text();
+    let parsed = null;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch {
+      parsed = null;
+    }
+
+    if (!res.ok || (parsed && parsed.success === false)) {
+      throw new ApiError(502, `Email Webhook error: ${parsed?.message || res.statusText || 'Failed to send email'}`);
+    }
+
+    return { delivered: true, provider: 'google-apps-script', devLogged: false };
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new ApiError(504, 'Email Webhook timed out while contacting Google Apps Script.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 const sendViaBrevoHttp = async ({ to, name, sender, content }) => {
   const apiKey = (ENV.BREVO_API_KEY || '').trim();
   if (apiKey.startsWith('xsmtpsib-')) {
@@ -115,30 +160,34 @@ const sendViaResendHttp = async ({ to, sender, content }) => {
 
 /**
  * Send 6-digit OTP verification email.
- * Prefers HTTPS API (Brevo / Resend on port 443) so Render Free Tier works reliably,
- * and falls back to Nodemailer SMTP for local development or paid servers.
+ * Priority: Google Apps Script Webhook (HTTPS 443) -> Brevo / Resend (HTTPS 443) -> Nodemailer SMTP.
  */
 export const sendOtpEmail = async ({ to, name, otp }) => {
   const sender = parseSender();
   const content = buildOtpEmailContent({ name, otp });
 
-  // 1. HTTPS API providers (works on Render Free Tier where outbound SMTP ports 25/465/587 are blocked)
-  if (ENV.BREVO_API_KEY) {
+  // 1. Google Apps Script HTTPS Web App (100% free Gmail delivery over port 443)
+  if ((ENV.EMAIL_WEBHOOK_URL || '').trim()) {
+    return await sendViaAppsScriptWebhook({ to, name, sender, content });
+  }
+
+  // 2. Brevo / Resend HTTPS APIs
+  if ((ENV.BREVO_API_KEY || '').trim()) {
     return await sendViaBrevoHttp({ to, name, sender, content });
   }
 
-  if (ENV.RESEND_API_KEY) {
+  if ((ENV.RESEND_API_KEY || '').trim()) {
     return await sendViaResendHttp({ to, sender, content });
   }
 
-  // 2. Nodemailer SMTP fallback (local dev or paid servers)
+  // 3. Nodemailer SMTP fallback (local dev or paid servers)
   const transporter = getTransporter();
 
   if (!transporter) {
     if (ENV.NODE_ENV === 'production') {
       throw new ApiError(
         503,
-        'Email verification service is not configured. Set BREVO_API_KEY (recommended for Render Free Tier) or SMTP credentials.'
+        'Email verification service is not configured. Set EMAIL_WEBHOOK_URL (Google Apps Script) or BREVO_API_KEY.'
       );
     }
     console.warn(
@@ -161,7 +210,7 @@ export const sendOtpEmail = async ({ to, name, otp }) => {
     if (msg.toLowerCase().includes('timeout') || err?.code === 'ETIMEDOUT' || err?.code === 'ESOCKET') {
       throw new ApiError(
         503,
-        'SMTP connection timed out (Render Free Tier blocks outbound SMTP ports 465/587). Configure BREVO_API_KEY or RESEND_API_KEY over HTTPS instead.'
+        'SMTP connection timed out (Render Free Tier blocks outbound SMTP ports 465/587). Configure EMAIL_WEBHOOK_URL (Google Apps Script) instead.'
       );
     }
     throw err;
