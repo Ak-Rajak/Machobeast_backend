@@ -39,20 +39,21 @@ const parseSender = () => {
 };
 
 const buildOtpEmailContent = ({ name, otp }) => ({
-  subject: `${otp} is your MachoBeast verification code`,
-  text: `Hi ${name || 'Athlete'},\n\nYour MachoBeast verification code is: ${otp}\nThis code expires in 10 minutes.\n\nIf you did not request this, please ignore this email.`,
+  subject: `MachoBeast Nutrition - Your Email Verification Code (${otp})`,
+  text: `Hello ${name || 'Athlete'},\n\nThank you for signing up with MachoBeast Nutrition.\n\nYour 6-digit email verification code is: ${otp}\n\nThis code is valid for 10 minutes. If you did not create an account on MachoBeast, you can safely ignore this message.\n\nBest regards,\nMachoBeast Nutrition Support`,
   html: `
-    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
-      <div style="background: #0f172a; color: #fbbf24; padding: 20px 24px; font-weight: 900; font-size: 20px;">
-        MACHOBEAST NUTRITION
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; color: #1e293b;">
+      <div style="padding: 20px 24px; border-bottom: 1px solid #e2e8f0;">
+        <span style="font-weight: 800; font-size: 18px; color: #0f172a;">MachoBeast Nutrition</span>
       </div>
-      <div style="padding: 24px; color: #1e293b; background: #ffffff;">
-        <p style="margin-top: 0;">Hi <strong>${name || 'Athlete'}</strong>,</p>
-        <p>Use the 6-digit verification code below to verify your email address and activate your MachoBeast account:</p>
-        <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; text-align: center; padding: 16px; margin: 20px 0; font-size: 28px; font-weight: 900; letter-spacing: 6px; color: #0f172a;">
+      <div style="padding: 24px;">
+        <p style="margin-top: 0;">Hello <strong>${name || 'Athlete'}</strong>,</p>
+        <p>Thank you for registering with MachoBeast Nutrition. Please enter the verification code below to confirm your email address:</p>
+        <p style="font-size: 26px; font-weight: 800; letter-spacing: 5px; color: #0f172a; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; text-align: center; margin: 20px 0;">
           ${otp}
-        </div>
-        <p style="font-size: 13px; color: #64748b;">This code expires in <strong>10 minutes</strong>. Do not share it with anyone.</p>
+        </p>
+        <p style="font-size: 13px; color: #475569;">This code will expire in <strong>10 minutes</strong>. If you did not request this, you can safely ignore this email.</p>
+        <p style="font-size: 13px; color: #64748b; margin-bottom: 0;">Best regards,<br/>MachoBeast Nutrition Team</p>
       </div>
     </div>
   `
